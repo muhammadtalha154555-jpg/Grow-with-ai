@@ -5,6 +5,7 @@
     <string name="tiktok_unverified_badge">Unverified (Username Only)</string>
     <string name="tiktok_oauth_note">TikTok OAuth requires approved TikTok Developer credentials and redirect URI setup.</string>
     <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="default_web_client_id" translatable="false"></string>
     <string name="explore_demo_mode">Preview Demo Mode</string>
     <string name="legal_organic_notice">ViralGrow AI focuses strictly on legitimate organic growth, content optimization, analytics, and reminders. No bots, fake views, automated likes, or unauthorized manipulation.</string>
 </resources>
