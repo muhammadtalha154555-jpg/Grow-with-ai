@@ -1,0 +1,210 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidLanguage(lang) {
+      return lang in ['ENGLISH', 'URDU', 'ROMAN_URDU'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+             data.email is string && data.email.size() <= 200 &&
+             data.displayName is string && data.displayName.size() <= 160 &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1000)) &&
+             isValidLanguage(data.preferredLanguage) &&
+             data.demoModeEnabled is bool &&
+             data.remindersEnabled is bool &&
+             data.weeklyReportEnabled is bool &&
+             (!('activeAccountId' in data) || (data.activeAccountId is string && data.activeAccountId.size() <= 128)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTikTokAccount(data, userId) {
+      return data.userId == userId &&
+             data.username is string && data.username.size() >= 2 && data.username.size() <= 64 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             data.niche is string && data.niche.size() >= 1 && data.niche.size() <= 80 &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 300)) &&
+             // Client writes cannot forge CONNECTED status without real server-side OAuth verification
+             data.connectionStatus in ['UNVERIFIED', 'PENDING_OAUTH'] &&
+             data.dataSource in ['NONE', 'DEMO'] &&
+             data.followersCount is number && data.followersCount >= 0 &&
+             data.followingCount is number && data.followingCount >= 0 &&
+             data.totalLikes is number && data.totalLikes >= 0 &&
+             data.totalViews is number && data.totalViews >= 0 &&
+             data.totalComments is number && data.totalComments >= 0 &&
+             data.engagementRate is number && data.engagementRate >= 0 && data.engagementRate <= 100 &&
+             (!('lastSyncedAt' in data) || isValidTimestamp(data.lastSyncedAt)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidContentItem(data, userId) {
+      return data.userId == userId &&
+             data.accountId is string && data.accountId.size() > 0 && data.accountId.size() <= 128 &&
+             data.accountUsername is string && data.accountUsername.size() > 0 && data.accountUsername.size() <= 64 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             (!('hook' in data) || (data.hook is string && data.hook.size() <= 600)) &&
+             (!('caption' in data) || (data.caption is string && data.caption.size() <= 2200)) &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 2200)) &&
+             (!('hashtags' in data) || (data.hashtags is list && data.hashtags.size() <= 25 && (data.hashtags.size() == 0 || data.hashtags[0] is string))) &&
+             isValidLanguage(data.language) &&
+             data.status in ['DRAFT', 'SCHEDULED', 'REMINDED', 'PUBLISHED'] &&
+             data.scheduledDateIso is string && data.scheduledDateIso.size() <= 32 &&
+             data.scheduledTimeLabel is string && data.scheduledTimeLabel.size() <= 32 &&
+             data.reminderEnabled is bool &&
+             (!('niche' in data) || (data.niche is string && data.niche.size() <= 80)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAiOutput(data, userId) {
+      return data.userId == userId &&
+             (!('accountId' in data) || (data.accountId is string && data.accountId.size() <= 128)) &&
+             (!('accountUsername' in data) || (data.accountUsername is string && data.accountUsername.size() <= 64)) &&
+             data.toolType in ['GROWTH_STRATEGY', 'VIDEO_IDEAS', 'CAPTION', 'HASHTAGS', 'DESCRIPTION', 'HOOK', 'LOW_PERF_FIX', 'WEEKLY_REPORT', 'POSTING_SCHEDULE', 'HASHTAG_EXPLORER'] &&
+             isValidLanguage(data.language) &&
+             data.promptSummary is string && data.promptSummary.size() <= 500 &&
+             data.resultText is string && data.resultText.size() >= 1 && data.resultText.size() <= 12000 &&
+             data.modelName is string && data.modelName.size() <= 80 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidNotification(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 600 &&
+             data.category in ['REMINDER', 'GROWTH_TIP', 'SYSTEM', 'ACCOUNT'] &&
+             data.read is bool &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // --- User Profile ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'email', 'displayName', 'preferredLanguage', 'demoModeEnabled', 'remindersEnabled', 'weeklyReportEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'email', 'displayName', 'photoUrl', 'preferredLanguage', 'demoModeEnabled', 'remindersEnabled', 'weeklyReportEnabled', 'activeAccountId', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'photoUrl', 'preferredLanguage', 'demoModeEnabled', 'remindersEnabled', 'weeklyReportEnabled', 'activeAccountId', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // --- Multi-Account TikTok Profiles ---
+      match /tiktok_accounts/{accountId} {
+        allow get: if isOwner(userId) && isValidId(accountId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(accountId) &&
+                         incoming().keys().hasAll(['userId', 'username', 'displayName', 'niche', 'connectionStatus', 'dataSource', 'followersCount', 'followingCount', 'totalLikes', 'totalViews', 'totalComments', 'engagementRate', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'username', 'displayName', 'niche', 'bio', 'connectionStatus', 'dataSource', 'followersCount', 'followingCount', 'totalLikes', 'totalViews', 'totalComments', 'engagementRate', 'lastSyncedAt', 'createdAt', 'updatedAt']) &&
+                         isValidTikTokAccount(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(accountId) &&
+                         isValidTikTokAccount(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['username', 'displayName', 'niche', 'bio', 'connectionStatus', 'dataSource', 'followersCount', 'followingCount', 'totalLikes', 'totalViews', 'totalComments', 'engagementRate', 'lastSyncedAt', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(accountId);
+      }
+
+      // --- Drafts & Content Calendar ---
+      match /content_items/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'accountId', 'accountUsername', 'title', 'language', 'status', 'scheduledDateIso', 'scheduledTimeLabel', 'reminderEnabled', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'accountId', 'accountUsername', 'title', 'hook', 'caption', 'description', 'hashtags', 'language', 'status', 'scheduledDateIso', 'scheduledTimeLabel', 'reminderEnabled', 'niche', 'createdAt', 'updatedAt']) &&
+                         isValidContentItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidContentItem(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['accountId', 'accountUsername', 'title', 'hook', 'caption', 'description', 'hashtags', 'language', 'status', 'scheduledDateIso', 'scheduledTimeLabel', 'reminderEnabled', 'niche', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      // --- Saved AI Growth & Content Studio Outputs ---
+      match /ai_outputs/{outputId} {
+        allow get: if isOwner(userId) && isValidId(outputId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(outputId) &&
+                         incoming().keys().hasAll(['userId', 'toolType', 'language', 'promptSummary', 'resultText', 'modelName', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'accountId', 'accountUsername', 'toolType', 'language', 'promptSummary', 'resultText', 'modelName', 'createdAt']) &&
+                         isValidAiOutput(incoming(), userId);
+
+        allow delete: if isOwner(userId) && isValidId(outputId);
+      }
+
+      // --- Notification Center ---
+      match /notifications/{notificationId} {
+        allow get: if isOwner(userId) && isValidId(notificationId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(notificationId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'message', 'category', 'read', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'message', 'category', 'read', 'createdAt']) &&
+                         isValidNotification(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(notificationId) &&
+                         isValidNotification(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+
+        allow delete: if isOwner(userId) && isValidId(notificationId);
+      }
+    }
+  }
+}

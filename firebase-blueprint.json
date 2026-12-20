@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "ViralUserProfile": {
+      "title": "ViralUserProfile",
+      "description": "Authenticated ViralGrow AI user profile and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "email": { "type": "string", "description": "User email address." },
+        "displayName": { "type": "string", "description": "Display name." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL." },
+        "preferredLanguage": { "type": "string", "enum": ["ENGLISH", "URDU", "ROMAN_URDU"] },
+        "demoModeEnabled": { "type": "boolean", "description": "Whether clearly labeled demo sample data is shown." },
+        "remindersEnabled": { "type": "boolean" },
+        "weeklyReportEnabled": { "type": "boolean" },
+        "activeAccountId": { "type": "string", "description": "Currently selected TikTok account document ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "email", "displayName", "preferredLanguage", "demoModeEnabled", "remindersEnabled", "weeklyReportEnabled", "createdAt", "updatedAt"]
+    },
+    "TikTokAccount": {
+      "title": "TikTokAccount",
+      "description": "A user-managed TikTok account profile. Username-only accounts remain UNVERIFIED until official TikTok OAuth completes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "niche": { "type": "string" },
+        "bio": { "type": "string" },
+        "connectionStatus": { "type": "string", "enum": ["UNVERIFIED", "PENDING_OAUTH", "CONNECTED"] },
+        "dataSource": { "type": "string", "enum": ["NONE", "DEMO", "AUTHORIZED_API"] },
+        "followersCount": { "type": "number" },
+        "followingCount": { "type": "number" },
+        "totalLikes": { "type": "number" },
+        "totalViews": { "type": "number" },
+        "totalComments": { "type": "number" },
+        "engagementRate": { "type": "number" },
+        "lastSyncedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "displayName", "niche", "connectionStatus", "dataSource", "followersCount", "followingCount", "totalLikes", "totalViews", "totalComments", "engagementRate", "createdAt", "updatedAt"]
+    },
+    "ContentItem": {
+      "title": "ContentItem",
+      "description": "Draft or scheduled TikTok video plan with hook, caption, hashtags, and reminder state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "accountId": { "type": "string" },
+        "accountUsername": { "type": "string" },
+        "title": { "type": "string" },
+        "hook": { "type": "string" },
+        "caption": { "type": "string" },
+        "description": { "type": "string" },
+        "hashtags": { "type": "array" },
+        "language": { "type": "string", "enum": ["ENGLISH", "URDU", "ROMAN_URDU"] },
+        "status": { "type": "string", "enum": ["DRAFT", "SCHEDULED", "REMINDED", "PUBLISHED"] },
+        "scheduledDateIso": { "type": "string" },
+        "scheduledTimeLabel": { "type": "string" },
+        "reminderEnabled": { "type": "boolean" },
+        "niche": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "accountId", "accountUsername", "title", "language", "status", "scheduledDateIso", "scheduledTimeLabel", "reminderEnabled", "createdAt", "updatedAt"]
+    },
+    "AiOutputRecord": {
+      "title": "AiOutputRecord",
+      "description": "Saved Gemini AI Growth Engine or Content Studio generation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "accountId": { "type": "string" },
+        "accountUsername": { "type": "string" },
+        "toolType": { "type": "string", "enum": ["GROWTH_STRATEGY", "VIDEO_IDEAS", "CAPTION", "HASHTAGS", "DESCRIPTION", "HOOK", "LOW_PERF_FIX", "WEEKLY_REPORT", "POSTING_SCHEDULE", "HASHTAG_EXPLORER"] },
+        "language": { "type": "string", "enum": ["ENGLISH", "URDU", "ROMAN_URDU"] },
+        "promptSummary": { "type": "string" },
+        "resultText": { "type": "string" },
+        "modelName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "toolType", "language", "promptSummary", "resultText", "modelName", "createdAt"]
+    },
+    "GrowthNotification": {
+      "title": "GrowthNotification",
+      "description": "In-app posting reminders, growth insights, and account notifications.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string", "enum": ["REMINDER", "GROWTH_TIP", "SYSTEM", "ACCOUNT"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "category", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/ViralUserProfile" },
+      "description": "Private user profile and app preferences."
+    },
+    "/users/{userId}/tiktok_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/TikTokAccount" },
+      "description": "Multi-account TikTok profiles owned by the user."
+    },
+    "/users/{userId}/content_items/{itemId}": {
+      "schema": { "$ref": "#/entities/ContentItem" },
+      "description": "Saved drafts and scheduled calendar items."
+    },
+    "/users/{userId}/ai_outputs/{outputId}": {
+      "schema": { "$ref": "#/entities/AiOutputRecord" },
+      "description": "Saved AI Growth Engine & Content Studio responses."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/GrowthNotification" },
+      "description": "User notification center entries."
+    }
+  }
+}

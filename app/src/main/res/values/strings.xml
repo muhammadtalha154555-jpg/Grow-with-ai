@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">ViralGrow AI</string>
+    <string name="brand_tagline">AI-Powered Organic TikTok Growth</string>
+    <string name="demo_mode_badge">DEMO MODE · Sample Data</string>
+    <string name="tiktok_unverified_badge">Unverified (Username Only)</string>
+    <string name="tiktok_oauth_note">TikTok OAuth requires approved TikTok Developer credentials and redirect URI setup.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="explore_demo_mode">Preview Demo Mode</string>
+    <string name="legal_organic_notice">ViralGrow AI focuses strictly on legitimate organic growth, content optimization, analytics, and reminders. No bots, fake views, automated likes, or unauthorized manipulation.</string>
+</resources>

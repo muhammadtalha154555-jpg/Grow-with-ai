@@ -1,0 +1,6 @@
+{
+  "name": "ViralGrow AI",
+  "description": "AI-Powered Multi-Account TikTok Organic Growth Platform with Gemini AI Growth Engine, Content Studio (English, Urdu, Roman Urdu), Analytics, Calendar, Hashtag Explorer, and Demo Mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
