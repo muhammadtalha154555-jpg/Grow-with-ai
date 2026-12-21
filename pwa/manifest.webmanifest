@@ -1,0 +1,39 @@
+{
+  "name": "ViralGrow AI — TikTok Organic Growth",
+  "short_name": "ViralGrow AI",
+  "description": "AI-powered multi-account TikTok organic growth platform with Content Studio (English, Urdu, Roman Urdu), Hashtag Explorer, Analytics, Calendar, and Demo Mode.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#070612",
+  "background_color": "#070612",
+  "lang": "en",
+  "categories": ["productivity", "social", "utilities"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

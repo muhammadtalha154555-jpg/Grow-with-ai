@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ViralGrow AI — Installable Web App</title>
+  <meta name="description" content="Installable PWA for ViralGrow AI: Multi-Account TikTok Organic Growth Platform with Content Studio (English, Urdu, Roman Urdu), Hashtag Explorer, Analytics, Calendar, and Demo Mode." />
+  <meta name="theme-color" content="#070612" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ViralGrow AI" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="nav-rail" aria-label="Primary Navigation">
+      <div class="rail-brand">
+        <img src="./assets/icon-192.png" alt="ViralGrow AI logo" class="brand-icon" />
+        <div class="brand-text">
+          <span class="brand-title">ViralGrow AI</span>
+          <span class="brand-sub">Organic Growth PWA</span>
+        </div>
+      </div>
+      <div id="railNavItems" class="stack" style="gap:4px"></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <img src="./assets/icon-192.png" alt="ViralGrow AI logo" class="brand-icon" />
+          <div class="brand-text">
+            <span class="brand-title">ViralGrow AI</span>
+            <span class="brand-sub" id="topbarSubtitle">Installable Web App</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-primary btn-sm hidden" id="installTopBtn" aria-label="Install ViralGrow AI">
+            ⬇ Install App
+          </button>
+          <button type="button" class="icon-btn" id="notifBellBtn" aria-label="Notification Center" title="Notifications">
+            🔔
+            <span class="badge-dot hidden" id="notifBadge">0</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="demoBanner" class="banner banner-demo hidden" role="status">
+        <span><strong>Demo Mode · Sample Data:</strong> Showing illustrative sample metrics only.</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="exitDemoBtn">Exit Demo</button>
+      </div>
+
+      <div id="installBanner" class="banner banner-install hidden" role="region" aria-label="Install Web App">
+        <span id="installBannerText">Install <strong>ViralGrow AI</strong> on your home screen for full-screen offline access.</span>
+        <div class="row-wrap">
+          <button type="button" class="btn btn-primary btn-sm" id="installBannerBtn">Install Now</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="dismissInstallBtn">Later</button>
+        </div>
+      </div>
+
+      <div id="screenRoot" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="Mobile Navigation"></nav>
+
+  <div id="modalRoot" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
