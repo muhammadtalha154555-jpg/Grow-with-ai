@@ -1628,7 +1628,12 @@
 
   window.addEventListener('resize', () => requestAnimationFrame(drawActiveCharts));
 
-  if ('serviceWorker' in navigator) {
+  const canRegisterSw =
+    'serviceWorker' in navigator &&
+    (location.protocol === 'https:' || location.protocol === 'http:') &&
+    location.hostname !== 'appassets.androidplatform.net';
+
+  if (canRegisterSw) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
